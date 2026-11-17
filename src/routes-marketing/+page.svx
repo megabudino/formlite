@@ -16,7 +16,7 @@
 	const pageTitle = 'Formlite. The form backend you actually own.';
 	const pageDescription =
 		'Formlite is the open source, self hosted alternative to Formspree. Point your HTML form at an endpoint, receive submissions by email and webhook, auto-reply to every lead, own your data.';
-	const ogImageUrl = `${siteUrl}/og-image.svg`;
+	const ogImageUrl = `${siteUrl}/og-image.png`;
 	const repoUrl = 'https://github.com/megabudino/formlite';
 	const zeromegaUrl = 'https://www.zeromega.it/en';
 	const currentYear = new Date().getFullYear();
@@ -89,6 +89,9 @@
 	<meta property="og:description" content={pageDescription} />
 	<meta property="og:url" content={siteUrl} />
 	<meta property="og:image" content={ogImageUrl} />
+	<meta property="og:image:type" content="image/png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
 	<meta property="og:image:alt" content="Formlite marketing preview" />
 
 	<meta name="twitter:card" content="summary_large_image" />
