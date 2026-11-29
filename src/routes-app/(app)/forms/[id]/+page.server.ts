@@ -3,6 +3,8 @@ import type { PageServerLoad, Actions } from './$types';
 import db from '$lib/db';
 import { randomUUID, randomBytes } from 'crypto';
 import { getWorkspace, listWorkspaceForms } from '$lib/server/workspaces';
+import { getFormAccess } from '$lib/server/access';
+import { can } from '$lib/roles';
 import { normalizeAllowedDomain as normalizeDomainEntry } from '$lib/server/origin';
 import {
 	DEFAULT_NOTIFY_SUBJECT,
@@ -86,6 +88,12 @@ function isValidUrl(url: string): boolean {
 
 const SUBMISSIONS_PER_PAGE = 20;
 
+// The form id when the user may change this form, '' otherwise. Actions look the form up with it,
+// so a viewer (or anyone outside the workspace) gets the same "not found" as a missing form.
+function editableFormId(userId: string, formId: string): string {
+	return can(getFormAccess(userId, formId)?.role, 'edit') ? formId : '';
+}
+
 // Positive integer ids from repeated `id` fields, capped to one page's worth plus margin.
 function parseIds(formData: FormData): number[] {
 	const ids = formData
@@ -101,15 +109,21 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		throw redirect(302, '/auth/login');
 	}
 
-	const stmt = db.prepare('SELECT * FROM forms WHERE id = ? AND user_id = ?');
-	const form = stmt.get(params.id, user.id) as Form | undefined;
+	const access = getFormAccess(user.id, params.id);
+	const form = access
+		? (db.prepare('SELECT * FROM forms WHERE id = ?').get(params.id) as Form | undefined)
+		: undefined;
 
-	if (!form) {
+	if (!access || !form) {
 		throw error(404, 'Form not found');
 	}
 
-	const webhooksStmt = db.prepare('SELECT * FROM webhooks WHERE form_id = ? ORDER BY created_at DESC');
-	const webhooks = webhooksStmt.all(params.id) as Webhook[];
+	const canEdit = can(access.role, 'edit');
+
+	// Webhook secrets are settings: only people who can edit the form see them.
+	const webhooks = canEdit
+		? (db.prepare('SELECT * FROM webhooks WHERE form_id = ? ORDER BY created_at DESC').all(params.id) as Webhook[])
+		: [];
 
 	// Fetch submissions with pagination
 	const countStmt = db.prepare('SELECT COUNT(*) as count FROM submissions WHERE form_id = ?');
@@ -165,6 +179,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	}
 
 	return {
+		role: access.role,
+		canEdit,
 		navForms: workspace ? listWorkspaceForms(user.id, workspace.id) : [],
 		form: {
 			id: form.id,
@@ -193,7 +209,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 			fromAddress: (env.MAILGUN_FROM_EMAIL ?? '').match(/<([^>]+)>/)?.[1] ?? env.MAILGUN_FROM_EMAIL ?? ''
 		},
 		workspace: workspace
-			? { id: workspace.id, name: workspace.name }
+			? { id: workspace.id, name: workspace.name, role: workspace.role }
 			: null,
 		webhooks: webhooks.map((w) => ({
 			id: w.id,
@@ -298,7 +314,7 @@ export const actions: Actions = {
 			throw redirect(302, '/auth/login');
 		}
 
-		const form = db.prepare('SELECT id FROM forms WHERE id = ? AND user_id = ?').get(params.id, user.id);
+		const form = db.prepare('SELECT id FROM forms WHERE id = ?').get(editableFormId(user.id, params.id));
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -325,8 +341,8 @@ export const actions: Actions = {
 			});
 		}
 
-		const stmt = db.prepare('SELECT id FROM forms WHERE id = ? AND user_id = ?');
-		const form = stmt.get(params.id, user.id);
+		const stmt = db.prepare('SELECT id FROM forms WHERE id = ?');
+		const form = stmt.get(editableFormId(user.id, params.id));
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -354,8 +370,8 @@ export const actions: Actions = {
 			return fail(400, { emailError: 'Please enter a valid email address' });
 		}
 
-		const stmt = db.prepare('SELECT * FROM forms WHERE id = ? AND user_id = ?');
-		const form = stmt.get(params.id, user.id) as Form | undefined;
+		const stmt = db.prepare('SELECT * FROM forms WHERE id = ?');
+		const form = stmt.get(editableFormId(user.id, params.id)) as Form | undefined;
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -381,8 +397,8 @@ export const actions: Actions = {
 		const formData = await request.formData();
 		const emailToRemove = formData.get('email')?.toString().trim().toLowerCase() ?? '';
 
-		const stmt = db.prepare('SELECT * FROM forms WHERE id = ? AND user_id = ?');
-		const form = stmt.get(params.id, user.id) as Form | undefined;
+		const stmt = db.prepare('SELECT * FROM forms WHERE id = ?');
+		const form = stmt.get(editableFormId(user.id, params.id)) as Form | undefined;
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -414,8 +430,8 @@ export const actions: Actions = {
 			return fail(400, { allowedDomainError: domainError });
 		}
 
-		const stmt = db.prepare('SELECT * FROM forms WHERE id = ? AND user_id = ?');
-		const form = stmt.get(params.id, user.id) as Form | undefined;
+		const stmt = db.prepare('SELECT * FROM forms WHERE id = ?');
+		const form = stmt.get(editableFormId(user.id, params.id)) as Form | undefined;
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -446,8 +462,8 @@ export const actions: Actions = {
 		// Match the stored entry as-is: entries saved before validation existed must stay removable
 		const normalized = (formData.get('domain')?.toString() ?? '').trim().toLowerCase();
 
-		const stmt = db.prepare('SELECT * FROM forms WHERE id = ? AND user_id = ?');
-		const form = stmt.get(params.id, user.id) as Form | undefined;
+		const stmt = db.prepare('SELECT * FROM forms WHERE id = ?');
+		const form = stmt.get(editableFormId(user.id, params.id)) as Form | undefined;
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -469,7 +485,7 @@ export const actions: Actions = {
 			throw redirect(302, '/auth/login');
 		}
 
-		const form = db.prepare('SELECT id FROM forms WHERE id = ? AND user_id = ?').get(params.id, user.id);
+		const form = db.prepare('SELECT id FROM forms WHERE id = ?').get(editableFormId(user.id, params.id));
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -495,7 +511,7 @@ export const actions: Actions = {
 			throw redirect(302, '/auth/login');
 		}
 
-		const form = db.prepare('SELECT id FROM forms WHERE id = ? AND user_id = ?').get(params.id, user.id);
+		const form = db.prepare('SELECT id FROM forms WHERE id = ?').get(editableFormId(user.id, params.id));
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -520,8 +536,8 @@ export const actions: Actions = {
 			throw redirect(302, '/auth/login');
 		}
 
-		const stmt = db.prepare('SELECT id FROM forms WHERE id = ? AND user_id = ?');
-		const form = stmt.get(params.id, user.id);
+		const stmt = db.prepare('SELECT id FROM forms WHERE id = ?');
+		const form = stmt.get(editableFormId(user.id, params.id));
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -549,8 +565,8 @@ export const actions: Actions = {
 			return fail(400, { webhookError: 'Please enter a valid URL (e.g., https://example.com/webhook)' });
 		}
 
-		const stmt = db.prepare('SELECT id FROM forms WHERE id = ? AND user_id = ?');
-		const form = stmt.get(params.id, user.id);
+		const stmt = db.prepare('SELECT id FROM forms WHERE id = ?');
+		const form = stmt.get(editableFormId(user.id, params.id));
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -573,8 +589,8 @@ export const actions: Actions = {
 		const formData = await request.formData();
 		const webhookId = formData.get('webhook_id')?.toString() ?? '';
 
-		const stmt = db.prepare('SELECT id FROM forms WHERE id = ? AND user_id = ?');
-		const form = stmt.get(params.id, user.id);
+		const stmt = db.prepare('SELECT id FROM forms WHERE id = ?');
+		const form = stmt.get(editableFormId(user.id, params.id));
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -591,7 +607,7 @@ export const actions: Actions = {
 			throw redirect(302, '/auth/login');
 		}
 
-		const form = db.prepare('SELECT id FROM forms WHERE id = ? AND user_id = ?').get(params.id, user.id);
+		const form = db.prepare('SELECT id FROM forms WHERE id = ?').get(editableFormId(user.id, params.id));
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -630,8 +646,8 @@ export const actions: Actions = {
 		}
 
 		const form = db
-			.prepare('SELECT autoreply_enabled FROM forms WHERE id = ? AND user_id = ?')
-			.get(params.id, user.id) as { autoreply_enabled: number } | undefined;
+			.prepare('SELECT autoreply_enabled FROM forms WHERE id = ?')
+			.get(editableFormId(user.id, params.id)) as { autoreply_enabled: number } | undefined;
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -672,9 +688,9 @@ export const actions: Actions = {
 		const form = db
 			.prepare(
 				`SELECT id, name, autoreply_enabled, autoreply_subject, autoreply_body, autoreply_format,
-					autoreply_from_name, autoreply_reply_to FROM forms WHERE id = ? AND user_id = ?`
+					autoreply_from_name, autoreply_reply_to FROM forms WHERE id = ?`
 			)
-			.get(params.id, user.id) as AutoreplySettings | undefined;
+			.get(editableFormId(user.id, params.id)) as AutoreplySettings | undefined;
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -704,8 +720,8 @@ export const actions: Actions = {
 		}
 
 		const form = db
-			.prepare('SELECT autoreply_subject, autoreply_body FROM forms WHERE id = ? AND user_id = ?')
-			.get(params.id, user.id) as { autoreply_subject: string | null; autoreply_body: string | null } | undefined;
+			.prepare('SELECT autoreply_subject, autoreply_body FROM forms WHERE id = ?')
+			.get(editableFormId(user.id, params.id)) as { autoreply_subject: string | null; autoreply_body: string | null } | undefined;
 		if (!form) {
 			throw error(404, 'Form not found');
 		}
@@ -726,8 +742,8 @@ export const actions: Actions = {
 			throw redirect(302, '/auth/login');
 		}
 
-		const stmt = db.prepare('SELECT id, workspace_id FROM forms WHERE id = ? AND user_id = ?');
-		const form = stmt.get(params.id, user.id) as
+		const stmt = db.prepare('SELECT id, workspace_id FROM forms WHERE id = ?');
+		const form = stmt.get(editableFormId(user.id, params.id)) as
 			| { id: string; workspace_id: string | null }
 			| undefined;
 		if (!form) {

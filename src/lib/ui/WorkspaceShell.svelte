@@ -14,6 +14,7 @@
 	import { page } from '$app/stores';
 	import Icon from './Icon.svelte';
 	import { workspaceMenu } from './workspace-menu.svelte';
+	import { can, type Role } from '$lib/roles';
 
 	// Workspace pages (overview, each form, its integration guide) share this frame:
 	// a full-height sidebar on desktop, a hamburger-opened drawer on phones.
@@ -23,12 +24,14 @@
 		active,
 		children
 	}: {
-		workspace: { id: string; name: string };
+		workspace: { id: string; name: string; role: Role };
 		forms: ShellForm[];
-		/** 'overview' or the id of the open form */
+		/** 'overview', 'members' or the id of the open form */
 		active: string;
 		children: Snippet;
 	} = $props();
+
+	const canEdit = $derived(can(workspace.role, 'edit'));
 
 	let drawer = $state<HTMLDialogElement | null>(null);
 
@@ -217,19 +220,25 @@
 			<Icon name="activity" size={16} class="text-fg-subtle" />
 			<span class="flex-1 truncate">Overview</span>
 		</a>
+		<a href="/workspaces/{workspace.id}/members" class="fl-side__item" aria-current={active === 'members' ? 'page' : undefined}>
+			<Icon name="users" size={16} class="text-fg-subtle" />
+			<span class="flex-1 truncate">Members</span>
+		</a>
 
 		<div class="fl-side__section">
 			<span class="fl-overline">Forms</span>
-			<button
-				type="button"
-				class="fl-btn fl-btn--ghost fl-btn--icon fl-btn--sm !h-7 !w-7"
-				aria-label="New form"
-				title="New form"
-				aria-haspopup="dialog"
-				onclick={() => (workspaceMenu.newForm = true)}
-			>
-				<Icon name="plus" size={14} />
-			</button>
+			{#if canEdit}
+				<button
+					type="button"
+					class="fl-btn fl-btn--ghost fl-btn--icon fl-btn--sm !h-7 !w-7"
+					aria-label="New form"
+					title="New form"
+					aria-haspopup="dialog"
+					onclick={() => (workspaceMenu.newForm = true)}
+				>
+					<Icon name="plus" size={14} />
+				</button>
+			{/if}
 		</div>
 
 		{#each forms as form (form.id)}

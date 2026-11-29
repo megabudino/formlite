@@ -6,6 +6,7 @@ import {
 	createWorkspace,
 	assignFormsToWorkspace
 } from '$lib/server/workspaces';
+import { can } from '$lib/roles';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const user = locals.user;
@@ -18,7 +19,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw redirect(302, '/');
 	}
 
-	const workspaces = listWorkspacesForUser(user.id);
+	const workspaces = listWorkspacesForUser(user.id).filter((w) => can(w.role, 'edit'));
 
 	return {
 		orphanForms,

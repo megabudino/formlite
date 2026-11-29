@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { initials } from '$lib/initials';
 	import type { LayoutData } from './$types';
 	import { page } from '$app/stores';
 	import { Brand, Icon, ThemeToggle } from '$lib/ui';
@@ -23,14 +24,7 @@
 		/^\/\(app\)\/(workspaces\/|forms\/\[id\])/.test($page.route.id ?? '')
 	);
 
-	const initials = $derived(
-		(data.user?.name || data.user?.email || '?')
-			.split(/\s+/)
-			.map((p) => p[0])
-			.join('')
-			.slice(0, 2)
-			.toUpperCase()
-	);
+	const userInitials = $derived(initials(data.user?.name || data.user?.email));
 
 	async function handleLogout() {
 		loggingOut = true;
@@ -96,7 +90,7 @@
 							{:else}
 								<span
 									class="grid h-8 w-8 place-items-center rounded-full bg-accent-tint font-mono text-xs font-medium text-on-accent-tint"
-									aria-hidden="true">{initials}</span
+									aria-hidden="true">{userInitials}</span
 								>
 							{/if}
 							<span class="hidden max-w-40 truncate text-sm font-semibold sm:inline">{data.user.name}</span>

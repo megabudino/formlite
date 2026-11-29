@@ -61,8 +61,9 @@
 	function initialTab(): TabId {
 		const params = $page.url.searchParams;
 		const tab = params.get('tab');
-		if (tab === 'submissions' || tab === 'spam' || tab === 'integration' || tab === 'settings') return tab;
-		if (tab === 'emails' || params.has('section')) return 'settings';
+		// Viewers have no Settings tab: links to it open the submissions instead.
+		if (tab === 'submissions' || tab === 'spam' || tab === 'integration') return tab;
+		if (data.canEdit && (tab === 'settings' || tab === 'emails' || params.has('section'))) return 'settings';
 		if (params.has('spam_page')) return 'spam';
 		return data.pagination.totalSubmissions > 0 ? 'submissions' : 'integration';
 	}
@@ -280,6 +281,7 @@
 				</span>
 			</div>
 			<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+				{#if data.canEdit}
 				<form method="POST" action="?/toggleActive" use:enhance class="m-0">
 					<input type="hidden" name="isActive" value={data.form.isActive ? '0' : '1'} />
 					<label class="fl-switch">
@@ -291,6 +293,7 @@
 						Accept submissions
 					</label>
 				</form>
+				{/if}
 				{#if hasSubmissions && data.workspace}
 					<a href="/workspaces/{data.workspace.id}?form={data.form.id}" class="fl-btn fl-btn--secondary fl-btn--sm">
 						<Icon name="activity" size={16} />
@@ -311,7 +314,7 @@
 	<!-- Tabs -->
 	<div class="fl-formpage__tabs">
 		<div class="fl-tabs" role="tablist" aria-label="Form sections">
-			{#each tabs as tab (tab.id)}
+			{#each tabs.filter((t) => t.id !== 'settings' || data.canEdit) as tab (tab.id)}
 				<button
 					type="button"
 					role="tab"
@@ -334,7 +337,7 @@
 					kind="submission"
 					total={data.pagination.totalSubmissions}
 					formName={data.form.name}
-					deleteAction="?/deleteSubmissions"
+					deleteAction={data.canEdit ? '?/deleteSubmissions' : undefined}
 					paged={data.pagination.totalPages > 1}
 				>
 					{#snippet empty()}
@@ -371,11 +374,11 @@
 						kind="blocked"
 						total={data.blockedPagination.totalBlockedRequests}
 						formName={data.form.name}
-						deleteAction="?/deleteBlockedRequests"
+						deleteAction={data.canEdit ? '?/deleteBlockedRequests' : undefined}
 						paged={data.blockedPagination.totalPages > 1}
 					>
 						{#snippet toolbar()}
-							{#if data.blockedPagination.totalBlockedRequests > 0}
+							{#if data.canEdit && data.blockedPagination.totalBlockedRequests > 0}
 								<form
 									method="POST"
 									action="?/clearBlockedRequests"
@@ -444,7 +447,7 @@
 						</div>
 					</div>
 				</section>
-			{:else if activeTab === 'settings'}
+			{:else if activeTab === 'settings' && data.canEdit}
 				<section class="fl-card fl-scrollcard fl-settings">
 					<nav class="fl-settings__nav" aria-label="Settings sections">
 						{#each settingsSections as section (section.id)}

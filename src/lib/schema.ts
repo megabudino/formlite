@@ -1,3 +1,5 @@
+import { workspaceMembersSql } from './migrations/007_add_workspace_members';
+
 const schema = `
 -- Users table (better-auth compatible)
 CREATE TABLE IF NOT EXISTS user (
@@ -132,6 +134,8 @@ CREATE INDEX IF NOT EXISTS idx_blocked_requests_form_id ON blocked_requests(form
 CREATE INDEX IF NOT EXISTS idx_webhooks_form_id ON webhooks(form_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_workspaces_owner_slug ON workspaces(owner_id, slug);
 CREATE INDEX IF NOT EXISTS idx_workspaces_owner_id ON workspaces(owner_id);
+
+${workspaceMembersSql}
 `;
 
 export { schema };

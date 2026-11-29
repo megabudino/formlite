@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { Icon } from '$lib/ui';
+	import { can } from '$lib/roles';
 	import WorkspaceShell from '$lib/ui/WorkspaceShell.svelte';
 	import { workspaceMenu } from '$lib/ui/workspace-menu.svelte';
 	import OverviewPanel from '$lib/ui/dash/OverviewPanel.svelte';
@@ -68,13 +69,16 @@
 				<div class="fl-card__tile" style="width:56px;height:56px"><Icon name="file" size={24} /></div>
 				<h2 class="fl-h2 mt-5">No forms yet</h2>
 				<p class="fl-muted mt-2 max-w-sm">
-					Create a form to get an endpoint. Point any HTML form at it and submissions land in your
-					inbox.
+					{can(data.workspace.role, 'edit')
+						? 'Create a form to get an endpoint. Point any HTML form at it and submissions land in your inbox.'
+						: 'Forms added to this workspace will show up here.'}
 				</p>
-				<button type="button" class="fl-btn fl-btn--primary mt-6" onclick={() => (workspaceMenu.newForm = true)}>
-					<Icon name="plus" />
-					Create your first form
-				</button>
+				{#if can(data.workspace.role, 'edit')}
+					<button type="button" class="fl-btn fl-btn--primary mt-6" onclick={() => (workspaceMenu.newForm = true)}>
+						<Icon name="plus" />
+						Create your first form
+					</button>
+				{/if}
 			</div>
 		{/if}
 	</div>

@@ -6,7 +6,8 @@ A self-hosted Formspree alternative - multi-tenant form backend with email notif
 
 - 🔒 User authentication (initial setup, login, logout)
 - 🔑 Optional single sign-on with any OpenID Connect provider
-- 📝 Create and manage multiple forms
+- 📝 Create and manage multiple forms, grouped in workspaces
+- 👥 Invite people to a workspace as admin, member or viewer
 - 📧 Email notifications via Mailgun, with a customizable message
 - ↩️ Auto-reply to whoever fills in the form (e.g. a lead magnet download link)
 - 🔗 Webhook integrations with HMAC signatures
@@ -65,6 +66,27 @@ Each submission shows what happened to its auto-reply: sent, failed, skipped bec
 
 When you turn the auto-reply on for a form that already has submissions, Settings → Emails offers to **send it to past submissions** from the last 24 hours, 7 days or 30 days. Each address gets it once, from its latest submission; addresses that already received it are skipped. Up to 500 emails per run, sent one at a time.
 
+### Workspace members and invites
+
+Each workspace has an owner (whoever created it) and can be shared. On a workspace's **Members** page, the owner and admins invite people by email and pick a role:
+
+| Role | Can |
+| --- | --- |
+| Owner | Everything. Can't be removed. |
+| Admin | Everything except removing the owner: manage forms, invite people, change roles, remove members. |
+| Member | Create and delete forms, change their settings, read and delete submissions. |
+| Viewer | Read submissions, spam and stats. Changes nothing and doesn't see webhook secrets. |
+
+The invite email contains a link that works once, for 7 days. The link is also shown on the Members page, to share it by hand when email isn't configured. Sending an invite again makes a new link and cancels the previous one.
+
+Opening the link:
+
+- with no Formlite account, the person creates one with the invited email: a password, or "Join with …" when single sign-on is set up;
+- with an account, they log in and accept;
+- logged in as someone else, they're asked to log out first. The email must match, so a forwarded link can't be used by another account.
+
+Invites are the only way to add people to a Formlite server after setup. Forms created by a member stay in the workspace if that member leaves or is removed.
+
 ### Rate limiting behind a reverse proxy
 
 Submissions are rate limited per client IP. Behind a reverse proxy (Traefik, Nginx, Dokploy, …) the app only sees the proxy's address unless you set `ADDRESS_HEADER=X-Forwarded-For`; without it, all visitors share the same per-IP limit. Counters are kept in memory, so they are per instance and reset on restart.
@@ -92,7 +114,7 @@ Formlite can log users in through any OpenID Connect provider (Authentik, Keyclo
 2. Set `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (if your client has one) and optionally `OIDC_PROVIDER_NAME` and `OIDC_ACCOUNT_URL`.
 3. Restart. The login page shows a "Continue with …" button.
 
-SSO is invite only: it never creates accounts. A user can log in with SSO only if a Formlite account with the same email already exists, and the provider must report that email as verified (`email_verified`). The first SSO login links the provider identity to that account.
+SSO never creates accounts on its own. A user can log in with SSO only if a Formlite account with the same email already exists (created at setup or from a [workspace invite](#workspace-members-and-invites)), and the provider must report that email as verified (`email_verified`). The first SSO login links the provider identity to that account.
 
 To allow only single sign-on, set `PASSWORD_LOGIN=false`: the password form disappears and the password login endpoint is turned off. Log in once with SSO before turning it on, to check that your account links. If the provider is down, remove the variable and restart to log in with your password again.
 

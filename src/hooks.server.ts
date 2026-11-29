@@ -7,10 +7,11 @@ import { redirect, type Handle } from '@sveltejs/kit';
 
 const DEPLOY_TARGET = process.env.DEPLOY_TARGET ?? 'app';
 
-// Everything is behind login except these: auth pages and API, first-run setup,
-// the public submission endpoint and its thank-you page, the health check, and
-// the legacy /app/* redirects (which forward to pages that are themselves protected).
-const PUBLIC_PATHS = ['/auth', '/api/auth', '/setup', '/s', '/thanks', '/health', '/app'];
+// Everything is behind login except these: auth pages and API, first-run setup, workspace
+// invite links (which let new people create their account), the public submission endpoint
+// and its thank-you page, the health check, and the legacy /app/* redirects (which forward
+// to pages that are themselves protected).
+const PUBLIC_PATHS = ['/auth', '/api/auth', '/setup', '/invite', '/s', '/thanks', '/health', '/app'];
 
 function isPublicPath(path: string): boolean {
 	return PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));

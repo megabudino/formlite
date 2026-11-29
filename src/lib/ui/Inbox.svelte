@@ -47,7 +47,8 @@
 		kind: 'submission' | 'blocked';
 		total: number;
 		formName: string;
-		deleteAction: string;
+		/** Where deletes are posted. Without it the list is read-only: no selection, no delete. */
+		deleteAction?: string;
 		empty: Snippet;
 		toolbar?: Snippet;
 		pager?: Snippet;
@@ -186,6 +187,7 @@
 	<!-- Toolbar -->
 	<div class="fl-inbox__bar" data-selecting={selected.size > 0}>
 		<label class="flex items-center gap-3">
+			{#if deleteAction}
 			<input
 				type="checkbox"
 				class="fl-check"
@@ -195,6 +197,7 @@
 				onchange={toggleAll}
 				aria-label={allSelected ? 'Clear selection' : `Select all ${plural(items.length)} on this page`}
 			/>
+			{/if}
 			{#if selected.size > 0}
 				<span class="text-sm font-semibold">{selected.size} selected</span>
 			{:else}
@@ -237,6 +240,7 @@
 				{#each items as item, index (item.id)}
 					{@const isSelected = selected.has(item.id)}
 					<li class="fl-msg" data-active={item.id === activeId} data-selected={isSelected}>
+						{#if deleteAction}
 						<input
 							type="checkbox"
 							class="fl-check"
@@ -244,6 +248,7 @@
 							onclick={(e) => toggle(item.id, index, e.shiftKey)}
 							aria-label="Select {titleOf(item)}"
 						/>
+						{/if}
 						<button type="button" class="fl-msg__open" onclick={() => open(item.id)} aria-current={item.id === activeId}>
 							<span class="fl-msg__avatar" data-kind={kind} aria-hidden="true">
 								{#if kind === 'blocked'}<Icon name="shield" size={16} />{:else}{initial(item)}{/if}
@@ -316,6 +321,7 @@
 					<Icon name={copied ? 'check' : 'copy'} size={16} />
 					{copied ? 'Copied' : 'Copy JSON'}
 				</button>
+				{#if deleteAction}
 				<button
 					type="button"
 					class="fl-btn fl-btn--ghost fl-btn--sm fl-btn--icon !w-9 hover:!bg-danger-tint hover:!text-on-danger-tint"
@@ -325,6 +331,7 @@
 				>
 					<Icon name="trash" size={16} />
 				</button>
+				{/if}
 			</div>
 		</div>
 
