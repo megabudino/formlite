@@ -54,6 +54,11 @@
 	--radius-md: 14px;
 	--radius-lg: 20px;
 	--radius-xl: 28px;
+
+	/* Body copy size (same as the body base) and the marketing page container */
+	--text-body: 15px;
+	--text-body--line-height: 22px;
+	--container-page: 1200px;
 }
 
 @layer base {

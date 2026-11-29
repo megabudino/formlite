@@ -1,115 +1,54 @@
+<script module lang="ts">
+	import type { PageMetadata } from '$lib/site';
+
+	export const metadata: PageMetadata = {
+		title: 'Formlite. The form backend you actually own.',
+		description:
+			'Formlite is the open source, self hosted alternative to Formspree. Point your HTML form at an endpoint, receive submissions by email and webhook, auto-reply to every lead, own your data.',
+		updated: '2026-11-29'
+	};
+</script>
+
 <script lang="ts">
 	import {
-		LandingHeader,
+		Seo,
 		Hero,
 		ProductShowcase,
 		PainPoints,
 		Bridge,
 		CoreOffer,
 		Team,
-		FinalCta,
-		Footer
+		FinalCta
 	} from '$lib/landing';
-
-	const siteUrl = 'https://www.formlite.org';
-	const siteName = 'Formlite';
-	const pageTitle = 'Formlite. The form backend you actually own.';
-	const pageDescription =
-		'Formlite is the open source, self hosted alternative to Formspree. Point your HTML form at an endpoint, receive submissions by email and webhook, auto-reply to every lead, own your data.';
-	const ogImageUrl = `${siteUrl}/og-image.png`;
-	const repoUrl = 'https://github.com/megabudino/formlite';
-	const zeromegaUrl = 'https://www.zeromega.it/en';
-	const currentYear = new Date().getFullYear();
-	const authorName = 'Davide Ruggeri';
-
-	function serializeJsonLd(data: Record<string, unknown>): string {
-		return JSON.stringify(data).replace(/</g, '\\u003c');
-	}
+	import { site, absoluteUrl } from '$lib/site';
 
 	const websiteSchema = {
 		'@context': 'https://schema.org',
 		'@type': 'WebSite',
-		name: siteName,
-		url: siteUrl,
-		description: pageDescription,
-		inLanguage: 'en'
+		name: site.name,
+		url: site.url,
+		description: metadata.description,
+		inLanguage: site.language
 	};
 
 	const softwareSchema = {
 		'@context': 'https://schema.org',
 		'@type': 'SoftwareApplication',
-		name: siteName,
-		url: siteUrl,
-		description: pageDescription,
+		name: site.name,
+		url: site.url,
+		description: metadata.description,
 		applicationCategory: 'DeveloperApplication',
 		operatingSystem: 'Linux, macOS, Windows',
 		license: 'https://opensource.org/license/mit',
-		codeRepository: repoUrl,
-		image: ogImageUrl,
-		author: {
-			'@type': 'Person',
-			name: authorName,
-			url: zeromegaUrl
-		},
-		publisher: {
-			'@type': 'Organization',
-			name: 'Zeromega',
-			url: zeromegaUrl
-		},
-		offers: {
-			'@type': 'Offer',
-			price: '0',
-			priceCurrency: 'USD'
-		}
+		codeRepository: site.repoUrl,
+		image: absoluteUrl(site.ogImage.path),
+		author: { '@type': 'Person', name: site.author.name, url: site.author.url },
+		publisher: { '@type': 'Organization', name: site.publisher.name, url: site.publisher.url },
+		offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
 	};
-
-	const jsonLdMarkup = `
-		<script type="application/ld+json">${serializeJsonLd(websiteSchema)}<\/script>
-		<script type="application/ld+json">${serializeJsonLd(softwareSchema)}<\/script>
-	`;
 </script>
 
-<svelte:head>
-	<title>{pageTitle}</title>
-	<meta name="description" content={pageDescription} />
-	<meta
-		name="robots"
-		content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
-	/>
-	<meta name="author" content={authorName} />
-	<link rel="canonical" href={siteUrl} />
-	<link rel="alternate" hreflang="en" href={siteUrl} />
-	<link rel="alternate" hreflang="x-default" href={siteUrl} />
-	<link rel="sitemap" type="application/xml" href={`${siteUrl}/sitemap.xml`} />
-
-	<meta property="og:type" content="website" />
-	<meta property="og:locale" content="en_US" />
-	<meta property="og:site_name" content={siteName} />
-	<meta property="og:title" content={pageTitle} />
-	<meta property="og:description" content={pageDescription} />
-	<meta property="og:url" content={siteUrl} />
-	<meta property="og:image" content={ogImageUrl} />
-	<meta property="og:image:type" content="image/png" />
-	<meta property="og:image:width" content="1200" />
-	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Formlite marketing preview" />
-
-	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={pageTitle} />
-	<meta name="twitter:description" content={pageDescription} />
-	<meta name="twitter:image" content={ogImageUrl} />
-	<meta name="twitter:image:alt" content="Formlite marketing preview" />
-
-	{@html jsonLdMarkup}
-</svelte:head>
-
-<div class="min-h-screen overflow-x-clip bg-bg text-fg">
-
-<LandingHeader
-	brand="Formlite"
-	links={[{ label: 'Changelog', href: '/changelog' }]}
-	cta={{ label: 'View on GitHub', href: repoUrl, external: true }}
-/>
+<Seo {metadata} jsonLd={[websiteSchema, softwareSchema]} />
 
 <main>
 
@@ -117,7 +56,7 @@
 	headline="Forms that just"
 	highlight="work."
 	subhead="Point your HTML form at an endpoint. Submissions land in your inbox and your webhooks. No backend. No JavaScript. No one else owning your data."
-	primaryCta={{ label: 'Get the source on GitHub', href: repoUrl, external: true }}
+	primaryCta={{ label: 'Get the source on GitHub', href: site.repoUrl, external: true }}
 	note="Self hosted only. There is no SaaS to sign up to."
 	footnote="MIT · Single Docker image · SQLite"
 />
@@ -202,7 +141,7 @@
 		{ icon: 'key', label: 'Single sign-on with any OpenID Connect provider' },
 		{ icon: 'inbox', label: 'One container. One volume. Done.' }
 	]}
-	primaryCta={{ label: 'Get the source on GitHub', href: repoUrl, external: true }}
+	primaryCta={{ label: 'Get the source on GitHub', href: site.repoUrl, external: true }}
 />
 
 <Team
@@ -213,7 +152,7 @@
 			role: 'Author & maintainer',
 			bio: "Founder of Zeromega, a studio specialised in websites. We build them, look after them and grow their traffic and conversions.",
 			avatarUrl: 'https://www.zeromega.it/images/davide-di-zeromega.webp',
-			link: { label: 'zeromega.it', href: zeromegaUrl }
+			link: { label: 'zeromega.it', href: site.publisher.url }
 		}
 	]}
 />
@@ -221,25 +160,8 @@
 <FinalCta
 	title="Stop renting your form backend."
 	body="Clone the repo. Run one container. Point your form at it. That's the whole onboarding."
-	primaryCta={{ label: 'Get the source on GitHub', href: repoUrl, external: true }}
+	primaryCta={{ label: 'Get the source on GitHub', href: site.repoUrl, external: true }}
 	note="MIT · Single Docker image · SQLite"
 />
 
 </main>
-
-<Footer
-	tagline="Formlite. The form backend you actually own."
-	byline={{
-		text: 'Crafted by Davide Ruggeri at',
-		linkLabel: 'Zeromega',
-		linkHref: zeromegaUrl
-	}}
-	links={[
-		{ label: 'Changelog', href: '/changelog', icon: 'book' },
-		{ label: 'GitHub', href: repoUrl, external: true, icon: 'github' },
-		{ label: 'Zeromega', href: zeromegaUrl, external: true, icon: 'globe' }
-	]}
-	legal={`© ${currentYear} Davide Ruggeri · Zeromega. The studio specialised in websites.`}
-/>
-
-</div>

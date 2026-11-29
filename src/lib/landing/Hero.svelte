@@ -37,7 +37,7 @@
      above the true middle (more padding below than above), which reads as optically centred. -->
 <section class="relative flex min-h-[calc(100svh-69px)] items-center overflow-hidden">
 	<div
-		class="mx-auto grid w-full max-w-[1200px] items-center gap-14 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1.08fr_1fr] lg:gap-16 lg:pt-10 lg:pb-[6.5rem]"
+		class="mx-auto grid w-full max-w-page items-center gap-14 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1.08fr_1fr] lg:gap-16 lg:pt-10 lg:pb-[6.5rem]"
 	>
 		<div class="min-w-0">
 			{#if eyebrow}

@@ -5,9 +5,11 @@
 		subhead?: string;
 		align?: 'left' | 'center';
 		tone?: 'default' | 'inverse';
+		/** h1 when the section head is the page's own title. */
+		level?: 'h1' | 'h2';
 	};
 
-	let { eyebrow, title, subhead, align = 'left', tone = 'default' }: Props = $props();
+	let { eyebrow, title, subhead, align = 'left', tone = 'default', level = 'h2' }: Props = $props();
 </script>
 
 {#if eyebrow || title || subhead}
@@ -22,11 +24,12 @@
 			</p>
 		{/if}
 		{#if title}
-			<h2
+			<svelte:element
+				this={level}
 				class="{eyebrow ? 'mt-4' : ''} font-display text-[clamp(2rem,5vw,3.25rem)] leading-[1.04] font-bold tracking-[-0.03em]"
 			>
 				{title}
-			</h2>
+			</svelte:element>
 		{/if}
 		{#if subhead}
 			<p

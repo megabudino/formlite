@@ -23,7 +23,7 @@
 </script>
 
 <header class="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
-	<div class="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
+	<div class="mx-auto flex h-[68px] max-w-page items-center justify-between gap-3 px-4 sm:px-6">
 		<a href={brandHref} class="fl-brand" aria-label="{brand} home">
 			<Mark size={32} />
 			<span>{brand}</span>

@@ -19,7 +19,7 @@
 </script>
 
 <section class="border-t border-line">
-	<div class="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 sm:py-28">
+	<div class="mx-auto max-w-page px-4 py-20 sm:px-6 sm:py-28">
 		<SectionHead {eyebrow} {title} {subhead} />
 
 		<div class="mt-12 grid gap-4 sm:mt-16 md:grid-cols-3">
@@ -27,7 +27,7 @@
 				<article class="fl-card !flex flex-col">
 					<span class="fl-card__tile"><Icon name={item.icon} size={20} /></span>
 					<h3 class="fl-card__title">{item.title}</h3>
-					<p class="mt-3 text-[15px] leading-relaxed text-fg-muted">{item.body}</p>
+					<p class="mt-3 text-body leading-relaxed text-fg-muted">{item.body}</p>
 				</article>
 			{/each}
 		</div>

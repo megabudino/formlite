@@ -229,6 +229,8 @@ The database directory is automatically created if it doesn't exist.
 
 Every notable change is recorded in [`CHANGELOG.md`](CHANGELOG.md) ([Keep a Changelog](https://keepachangelog.com) format, [Semantic Versioning](https://semver.org)). The same file is rendered on the marketing site at `/changelog`.
 
+The changelog is for people who self host the app: list only changes to the app image. Changes that only touch the marketing site (`src/routes-marketing/`, `src/lib/landing/`, the `marketing` Docker stage) don't get an entry and don't need a release.
+
 While working, add entries under `## [Unreleased]`. To cut a release:
 
 1. Rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a fresh empty `## [Unreleased]` above it. Update the compare links at the bottom.
