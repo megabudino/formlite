@@ -107,6 +107,7 @@
 
 <LandingHeader
 	brand="Formlite"
+	links={[{ label: 'Changelog', href: '/changelog' }]}
 	cta={{ label: 'View on GitHub', href: repoUrl, external: true }}
 />
 
@@ -234,6 +235,7 @@
 		linkHref: zeromegaUrl
 	}}
 	links={[
+		{ label: 'Changelog', href: '/changelog', icon: 'book' },
 		{ label: 'GitHub', href: repoUrl, external: true, icon: 'github' },
 		{ label: 'Zeromega', href: zeromegaUrl, external: true, icon: 'globe' }
 	]}

@@ -1,7 +1,7 @@
 {
 	"name": "formlite",
 	"private": true,
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"type": "module",
 	"packageManager": "npm@10.9.4",
 	"engines": {
@@ -23,7 +23,8 @@
 		"db:init": "npx tsx scripts/init-db.ts",
 		"test:migrations": "node --import tsx --test tests/migrations.test.ts",
 		"test:spam": "node --import tsx --test tests/origin.test.ts tests/rate-limit.test.ts",
-		"test:email": "node --import tsx --test tests/email-template.test.ts"
+		"test:email": "node --import tsx --test tests/email-template.test.ts",
+		"test:changelog": "node --import tsx --test tests/changelog.test.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^7.0.0",

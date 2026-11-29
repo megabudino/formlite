@@ -225,6 +225,23 @@ docker run -v /path/to/data:/data -e DATABASE_PATH=/data/freeform.db freeform
 
 The database directory is automatically created if it doesn't exist.
 
+## Releases and Changelog
+
+Every notable change is recorded in [`CHANGELOG.md`](CHANGELOG.md) ([Keep a Changelog](https://keepachangelog.com) format, [Semantic Versioning](https://semver.org)). The same file is rendered on the marketing site at `/changelog`.
+
+While working, add entries under `## [Unreleased]`. To cut a release:
+
+1. Rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a fresh empty `## [Unreleased]` above it. Update the compare links at the bottom.
+2. Set `"version"` in `package.json` (and `npm install` to sync the lockfile). `npm run test:changelog` checks the two match.
+3. After merging to `main`, tag and publish:
+
+   ```bash
+   git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z
+   gh release create vX.Y.Z --title "vX.Y.Z" --notes "<the release's section from CHANGELOG.md>"
+   ```
+
+Bump the **major** version when upgrading needs manual action, **minor** for new features, **patch** for fixes and security updates.
+
 ## Marketing Site
 
 The marketing site (`src/routes-marketing/`) is a separate, fully prerendered static build. It has no database, no env vars, and shares the same repository as the app via the `DEPLOY_TARGET` switch in `svelte.config.js`.
