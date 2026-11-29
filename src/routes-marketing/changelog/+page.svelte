@@ -40,6 +40,7 @@
 <div class="min-h-screen overflow-x-clip bg-bg text-fg">
 	<LandingHeader
 		brand="Formlite"
+		links={[{ label: 'Changelog', href: '/changelog' }]}
 		cta={{ label: 'View on GitHub', href: repoUrl, external: true }}
 	/>
 
