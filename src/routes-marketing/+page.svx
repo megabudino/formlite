@@ -234,6 +234,7 @@
 		linkHref: zeromegaUrl
 	}}
 	links={[
+		{ label: 'Changelog', href: '/changelog', icon: 'book' },
 		{ label: 'GitHub', href: repoUrl, external: true, icon: 'github' },
 		{ label: 'Zeromega', href: zeromegaUrl, external: true, icon: 'globe' }
 	]}
