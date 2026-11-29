@@ -5,7 +5,7 @@
 	import WorkspaceShell from '$lib/ui/WorkspaceShell.svelte';
 	import { initials } from '$lib/initials';
 	import { parseUtc } from '$lib/stats';
-	import { ASSIGNABLE_ROLES, ROLE_DESCRIPTIONS, ROLE_LABELS, ROLES } from '$lib/roles';
+	import { ASSIGNABLE_ROLES, ROLE_DESCRIPTIONS, ROLE_LABELS } from '$lib/roles';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
@@ -225,17 +225,5 @@
 				</ul>
 			</section>
 		{/if}
-
-		<section aria-labelledby="roles-title">
-			<h2 class="fl-overline" id="roles-title">Roles</h2>
-			<dl class="mt-3 grid gap-2 text-sm">
-				{#each ROLES as r (r)}
-					<div class="flex gap-3">
-						<dt class="w-16 flex-none font-semibold">{ROLE_LABELS[r]}</dt>
-						<dd class="fl-muted m-0">{ROLE_DESCRIPTIONS[r]}</dd>
-					</div>
-				{/each}
-			</dl>
-		</section>
 	</div>
 </WorkspaceShell>
