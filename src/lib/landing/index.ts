@@ -8,3 +8,5 @@ export { default as Reviews } from './Reviews.svelte';
 export { default as Team } from './Team.svelte';
 export { default as FinalCta } from './FinalCta.svelte';
 export { default as Footer } from './Footer.svelte';
+export { default as Seo } from './Seo.svelte';
+export { default as SectionHead } from './SectionHead.svelte';

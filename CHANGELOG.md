@@ -1,6 +1,7 @@
 # Changelog
 
-All notable changes to Formlite are documented in this file.
+All notable changes to the Formlite app (the Docker image you self host) are documented
+in this file. Changes that only touch the marketing site (formlite.org) are not listed.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
@@ -10,12 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Patch**: fixes and security updates.
 
 ## [Unreleased]
-
-## [1.0.1] - 2026-11-20
-
-### Security
-
-- Marketing site: bump nginx to 1.31.9 with the November 2026 security fixes. The app image is unchanged.
 
 ## [1.0.0] - 2026-11-18
 
@@ -36,6 +31,5 @@ First public release, launched on Product Hunt.
 - Real client IP for submissions behind Cloudflare and other reverse proxies.
 - Single Docker image with SQLite and automatic database migrations.
 
-[Unreleased]: https://github.com/megabudino/formlite/compare/v1.0.1...HEAD
-[1.0.1]: https://github.com/megabudino/formlite/compare/v1.0.0...v1.0.1
+[Unreleased]: https://github.com/megabudino/formlite/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/megabudino/formlite/releases/tag/v1.0.0

@@ -9,7 +9,7 @@
 
 <section class="px-4 sm:px-6">
 	<div
-		class="relative mx-auto max-w-[1200px] overflow-hidden rounded-xl bg-accent px-6 py-16 text-on-accent sm:px-12 sm:py-24"
+		class="relative mx-auto max-w-page overflow-hidden rounded-xl bg-accent px-6 py-16 text-on-accent sm:px-12 sm:py-24"
 	>
 		<!-- The mark's bars and submit dot, oversized, bleeding off the right edge -->
 		<div

@@ -21,7 +21,7 @@
 
 <section class="px-4 pb-20 sm:px-6 sm:pb-28">
 	<div
-		class="relative mx-auto max-w-[1200px] overflow-hidden rounded-xl border border-line bg-inverse px-6 py-16 text-on-inverse sm:px-12 sm:py-24"
+		class="relative mx-auto max-w-page overflow-hidden rounded-xl border border-line bg-inverse px-6 py-16 text-on-inverse sm:px-12 sm:py-24"
 	>
 		<!-- Decoration: the mark's bars and dot, mint on the dark slab, plus an amber block -->
 		<div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[36%] lg:block" aria-hidden="true">
@@ -84,7 +84,7 @@
 
 			{#if note}
 				<p
-					class="m-0 mt-5 text-center font-mono text-[11px] font-medium tracking-[0.12em] uppercase opacity-70 sm:whitespace-nowrap"
+					class="m-0 mt-5 text-center fl-overline text-inherit opacity-70 sm:whitespace-nowrap"
 				>
 					{note}
 				</p>

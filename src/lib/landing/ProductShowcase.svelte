@@ -45,7 +45,7 @@
 
 <!-- Real screenshots of the app, framed like a browser window on wide screens -->
 <section class="relative overflow-hidden pt-20 pb-24 sm:pt-0 sm:pb-28">
-	<div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+	<div class="mx-auto max-w-page px-4 sm:px-6">
 		<SectionHead {eyebrow} {title} {subhead} />
 
 		<div class="relative mt-6 sm:mt-16">

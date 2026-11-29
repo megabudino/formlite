@@ -18,7 +18,7 @@
 </script>
 
 <section>
-	<div class="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 sm:py-28">
+	<div class="mx-auto max-w-page px-4 py-20 sm:px-6 sm:py-28">
 		<SectionHead {eyebrow} {title} {subhead} />
 
 		<div class="mt-12 grid gap-4 sm:mt-16 md:grid-cols-3">

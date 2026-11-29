@@ -61,7 +61,7 @@
 {/snippet}
 
 <section>
-	<div class="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 sm:py-28">
+	<div class="mx-auto max-w-page px-4 py-20 sm:px-6 sm:py-28">
 		<SectionHead {eyebrow} {title} {subhead} />
 
 		{#if isSolo}
@@ -102,7 +102,7 @@
 						<p class="fl-overline mt-6">{member.role}</p>
 						<h3 class="fl-card__title !mt-1">{member.name}</h3>
 						{#if member.bio}
-							<p class="mt-3 text-[15px] leading-relaxed text-fg-muted">{member.bio}</p>
+							<p class="mt-3 text-body leading-relaxed text-fg-muted">{member.bio}</p>
 						{/if}
 						{@render memberLink(member)}
 					</article>

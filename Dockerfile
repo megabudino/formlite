@@ -32,6 +32,7 @@ RUN npm run build:marketing
 # --- Marketing runtime: nginx serving prerendered static files ---
 FROM nginx:1.31.9-alpine AS marketing
 COPY --from=builder-marketing /app/build /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
 

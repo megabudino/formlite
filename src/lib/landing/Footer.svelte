@@ -25,7 +25,7 @@
 </script>
 
 <footer class="border-t border-line bg-surface">
-	<div class="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
+	<div class="mx-auto max-w-page px-4 py-14 sm:px-6 sm:py-16">
 		<div class="grid gap-10 sm:grid-cols-[1fr_auto] sm:items-end">
 			<div class="min-w-0">
 				<Mark size={40} />
@@ -69,7 +69,7 @@
 		</div>
 
 		{#if legal}
-			<p class="mt-12 border-t border-line pt-6 font-mono text-[11px] leading-5 tracking-[0.08em] text-fg-subtle uppercase">
+			<p class="mt-12 border-t border-line pt-6 fl-overline text-fg-subtle">
 				{legal}
 			</p>
 		{/if}
