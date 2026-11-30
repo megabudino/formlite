@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ROLE_LABELS } from '$lib/roles';
 	import type { PageData, ActionData } from './$types';
 	import { enhance } from '$app/forms';
 	import { onMount, tick } from 'svelte';
@@ -77,7 +78,14 @@
 				<a href="/workspaces/{workspace.id}" class="fl-card fl-card--link">
 					<div class="fl-card__head">
 						<span class="fl-card__tile"><Icon name="folder" /></span>
-						<span class="fl-card__arrow"><Icon name="arrow-right" size={16} /></span>
+						<span class="flex items-center gap-2">
+							{#if workspace.role !== 'owner'}
+								<span class="fl-badge fl-badge--plain fl-badge--off" title="Shared with you">
+									{ROLE_LABELS[workspace.role]}
+								</span>
+							{/if}
+							<span class="fl-card__arrow"><Icon name="arrow-right" size={16} /></span>
+						</span>
 					</div>
 					<h3 class="fl-card__title truncate">{workspace.name}</h3>
 					<p class="fl-card__meta">

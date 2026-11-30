@@ -1,8 +1,9 @@
 import db from '$lib/db';
+import { FORM_ACCESS_SQL, formAccessParams } from './access';
 import type { RangeKey, Overview, ActivityItem, HourBucket } from '$lib/stats';
 import { RANGE_HOURS } from '$lib/stats';
 
-// Which forms an overview covers: everything a user owns, one workspace, or one form.
+// Which forms an overview covers: everything a user can reach, one workspace, or one form.
 export interface StatsScope {
 	userId: string;
 	workspaceId?: string;
@@ -14,8 +15,8 @@ export function parseRange(value: string | null): RangeKey {
 }
 
 function scopeFilter(scope: StatsScope): { sql: string; params: string[] } {
-	let sql = 'f.user_id = ?';
-	const params = [scope.userId];
+	let sql = FORM_ACCESS_SQL;
+	const params: string[] = formAccessParams(scope.userId);
 	if (scope.workspaceId) {
 		sql += ' AND f.workspace_id = ?';
 		params.push(scope.workspaceId);
@@ -179,10 +180,10 @@ export function getWorkspaceActivity(userId: string): Record<string, WorkspaceAc
 		.prepare(
 			`SELECT f.workspace_id AS ws, COUNT(s.id) AS n
 			FROM forms f JOIN submissions s ON s.form_id = f.id
-			WHERE f.user_id = ? AND f.workspace_id IS NOT NULL
+			WHERE ${FORM_ACCESS_SQL} AND f.workspace_id IS NOT NULL
 			GROUP BY f.workspace_id`
 		)
-		.all(userId) as { ws: string; n: number }[];
+		.all(...formAccessParams(userId)) as { ws: string; n: number }[];
 	for (const t of totals) result[t.ws] = { total: t.n, recent: 0, daily: new Array(DAYS).fill(0) };
 
 	const days = db
@@ -191,11 +192,11 @@ export function getWorkspaceActivity(userId: string): Record<string, WorkspaceAc
 				CAST(julianday(date('now')) - julianday(date(s.created_at)) AS INTEGER) AS ago,
 				COUNT(*) AS n
 			FROM forms f JOIN submissions s ON s.form_id = f.id
-			WHERE f.user_id = ? AND f.workspace_id IS NOT NULL
+			WHERE ${FORM_ACCESS_SQL} AND f.workspace_id IS NOT NULL
 				AND s.created_at >= date('now', '-${DAYS - 1} days')
 			GROUP BY ws, ago`
 		)
-		.all(userId) as { ws: string; ago: number; n: number }[];
+		.all(...formAccessParams(userId)) as { ws: string; ago: number; n: number }[];
 	for (const d of days) {
 		const entry = result[d.ws];
 		if (!entry || d.ago < 0 || d.ago >= DAYS) continue;

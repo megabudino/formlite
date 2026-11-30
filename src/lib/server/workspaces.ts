@@ -1,5 +1,7 @@
 import { randomUUID } from 'crypto';
 import db from '$lib/db';
+import { can, type Role } from '$lib/roles';
+import { WORKSPACE_ROLE_SQL } from './access';
 
 interface Workspace {
 	id: string;
@@ -7,6 +9,8 @@ interface Workspace {
 	name: string;
 	slug: string;
 	createdAt: string;
+	/** The current user's role in this workspace. */
+	role: Role;
 }
 
 interface WorkspaceWithCount extends Workspace {
@@ -19,6 +23,7 @@ interface WorkspaceRow {
 	name: string;
 	slug: string;
 	created_at: string;
+	role: Role;
 }
 
 interface WorkspaceWithCountRow extends WorkspaceRow {
@@ -31,7 +36,8 @@ function rowToWorkspace(row: WorkspaceRow): Workspace {
 		ownerId: row.owner_id,
 		name: row.name,
 		slug: row.slug,
-		createdAt: row.created_at
+		createdAt: row.created_at,
+		role: row.role
 	};
 }
 
@@ -59,16 +65,20 @@ function ensureUniqueSlug(ownerId: string, baseSlug: string): string {
 	return slug;
 }
 
+// Workspaces the user owns or was invited to, oldest first.
 function listWorkspacesForUser(userId: string): WorkspaceWithCount[] {
 	const rows = db
 		.prepare(
-			`SELECT w.id, w.owner_id, w.name, w.slug, w.created_at,
-				(SELECT COUNT(*) FROM forms WHERE forms.workspace_id = w.id) AS form_count
-			FROM workspaces w
-			WHERE w.owner_id = ?
-			ORDER BY w.created_at ASC`
+			`SELECT * FROM (
+				SELECT w.id, w.owner_id, w.name, w.slug, w.created_at,
+					${WORKSPACE_ROLE_SQL} AS role,
+					(SELECT COUNT(*) FROM forms WHERE forms.workspace_id = w.id) AS form_count
+				FROM workspaces w
+			)
+			WHERE role IS NOT NULL
+			ORDER BY created_at ASC`
 		)
-		.all(userId) as WorkspaceWithCountRow[];
+		.all(userId, userId) as WorkspaceWithCountRow[];
 
 	return rows.map((row) => ({
 		...rowToWorkspace(row),
@@ -76,12 +86,16 @@ function listWorkspacesForUser(userId: string): WorkspaceWithCount[] {
 	}));
 }
 
+// A workspace the user can reach (as owner or member), with their role. Null otherwise.
 function getWorkspace(userId: string, workspaceId: string): Workspace | null {
 	const row = db
-		.prepare('SELECT id, owner_id, name, slug, created_at FROM workspaces WHERE id = ? AND owner_id = ?')
-		.get(workspaceId, userId) as WorkspaceRow | undefined;
+		.prepare(
+			`SELECT w.id, w.owner_id, w.name, w.slug, w.created_at, ${WORKSPACE_ROLE_SQL} AS role
+			FROM workspaces w WHERE w.id = ?`
+		)
+		.get(userId, userId, workspaceId) as WorkspaceRow | undefined;
 
-	if (!row) {
+	if (!row || !row.role) {
 		return null;
 	}
 	return rowToWorkspace(row);
@@ -163,13 +177,13 @@ function assignFormsToWorkspace(
 	}
 
 	const formStmt = db.prepare('SELECT id FROM forms WHERE id = ? AND user_id = ?');
-	const wsStmt = db.prepare('SELECT id FROM workspaces WHERE id = ? AND owner_id = ?');
 
 	for (const [formId, workspaceId] of assignments) {
 		if (!formStmt.get(formId, userId)) {
 			return { assigned: 0, error: `Form ${formId} not found` };
 		}
-		if (!wsStmt.get(workspaceId, userId)) {
+		// Any workspace the user can add forms to, including ones they were invited to.
+		if (!can(getWorkspace(userId, workspaceId)?.role, 'edit')) {
 			return { assigned: 0, error: `Workspace ${workspaceId} not found` };
 		}
 	}
@@ -195,17 +209,19 @@ interface WorkspaceFormRow {
 }
 
 // Forms in a workspace with their submission counts, for the workspace sidebar. Oldest first,
-// so the list keeps a stable order as forms are added.
+// so the list keeps a stable order as forms are added. Every form in the workspace is listed,
+// whoever created it; empty when the user can't reach the workspace.
 function listWorkspaceForms(userId: string, workspaceId: string): WorkspaceFormRow[] {
+	if (!getWorkspace(userId, workspaceId)) return [];
 	return db
 		.prepare(
 			`SELECT f.id, f.name, f.is_active, f.created_at,
 				(SELECT COUNT(*) FROM submissions WHERE form_id = f.id) AS submission_count
 			FROM forms f
-			WHERE f.user_id = ? AND f.workspace_id = ?
+			WHERE f.workspace_id = ?
 			ORDER BY f.created_at ASC, f.name ASC`
 		)
-		.all(userId, workspaceId) as WorkspaceFormRow[];
+		.all(workspaceId) as WorkspaceFormRow[];
 }
 
 export {

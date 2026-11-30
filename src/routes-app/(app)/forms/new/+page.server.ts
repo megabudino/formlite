@@ -3,6 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import db from '$lib/db';
 import { randomUUID } from 'crypto';
 import { listWorkspacesForUser, getWorkspace } from '$lib/server/workspaces';
+import { can } from '$lib/roles';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const user = locals.user;
@@ -10,7 +11,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		throw redirect(302, '/auth/login');
 	}
 
-	const workspaces = listWorkspacesForUser(user.id);
+	// Only workspaces where the user may add forms (not the ones they can only view).
+	const workspaces = listWorkspacesForUser(user.id).filter((w) => can(w.role, 'edit'));
 
 	if (workspaces.length === 0) {
 		throw redirect(302, '/');
@@ -63,7 +65,7 @@ export const actions: Actions = {
 		}
 
 		const workspace = getWorkspace(user.id, workspaceId);
-		if (!workspace) {
+		if (!workspace || !can(workspace.role, 'edit')) {
 			return fail(400, {
 				error: 'Workspace not found',
 				name,

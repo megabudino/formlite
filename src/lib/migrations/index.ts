@@ -5,6 +5,7 @@ import { migration as addSessionOidcIdToken } from './003_add_session_oidc_id_to
 import { migration as addFormEmailTemplates } from './004_add_form_email_templates';
 import { migration as addEmailFormats } from './005_add_email_formats';
 import { migration as addSubmissionAutoreplyStatus } from './006_add_submission_autoreply_status';
+import { migration as addWorkspaceMembers } from './007_add_workspace_members';
 
 type Migration = {
 	id: string;
@@ -17,7 +18,8 @@ const migrations: Migration[] = [
 	addSessionOidcIdToken,
 	addFormEmailTemplates,
 	addEmailFormats,
-	addSubmissionAutoreplyStatus
+	addSubmissionAutoreplyStatus,
+	addWorkspaceMembers
 ];
 
 function runMigrations(db: Database.Database): void {

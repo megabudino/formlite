@@ -24,7 +24,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		workspace: {
 			id: workspace.id,
 			name: workspace.name,
-			slug: workspace.slug
+			slug: workspace.slug,
+			role: workspace.role
 		},
 		forms,
 		formFilter,

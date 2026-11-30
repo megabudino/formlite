@@ -9,7 +9,7 @@
 	// Errors the SSO callback sends back as ?error=...
 	const SSO_ERRORS: Record<string, string> = {
 		signup_disabled:
-			'There is no Formlite account for this email. Ask the person who runs this Formlite to add you.',
+			'There is no Formlite account for this email. Ask a workspace owner or admin to invite you.',
 		account_not_linked:
 			'Your identity provider did not confirm this email address, so it could not be linked to your account.',
 		email_is_missing: 'Your identity provider did not share an email address.',
@@ -18,7 +18,15 @@
 			'The identity provider rejected Formlite. Check the client ID, secret and OIDC_TOKEN_AUTH_METHOD.'
 	};
 
-	let email = $state('');
+	// Where to go after logging in: only paths on this site (never another origin, e.g. "//evil.com").
+	const redirectTo = $derived.by(() => {
+		const target = $page.url.searchParams.get('redirect') ?? '';
+		return target.startsWith('/') && !target.startsWith('//') && !target.startsWith('/\\') ? target : '/';
+	});
+	// Set after accepting a workspace invite: "password" or "sso", the way the new account logs in.
+	const invited = $derived($page.url.searchParams.get('invited'));
+
+	let email = $state($page.url.searchParams.get('email') ?? '');
 	let password = $state('');
 	let error = $state('');
 	let loading = $state(false);
@@ -38,7 +46,7 @@
 		try {
 			const result = await authClient.signIn.oauth2({
 				providerId: data.sso.providerId,
-				callbackURL: '/',
+				callbackURL: redirectTo,
 				errorCallbackURL: '/auth/login'
 			});
 
@@ -69,7 +77,7 @@
 				return;
 			}
 
-			goto('/');
+			goto(redirectTo);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'An unexpected error occurred';
 			loading = false;
@@ -94,6 +102,20 @@
 						Log in with the email and password you just set.
 					{:else}
 						Continue with {data.sso?.label} using the email you just set.
+					{/if}
+				</div>
+			</div>
+		{/if}
+
+		{#if invited}
+			<div class="fl-alert fl-alert--success" role="status">
+				<Icon name="check-circle" size={20} class="fl-alert__icon" />
+				<div>
+					<strong>Your account is ready and you've joined the workspace.</strong>
+					{#if invited === 'sso' && data.sso}
+						Continue with {data.sso.label} to open it.
+					{:else}
+						Log in with the password you just set to open it.
 					{/if}
 				</div>
 			</div>

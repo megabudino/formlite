@@ -12,6 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Added
+
+- Workspace members: invite people by email to a workspace as **admin**, **member** or **viewer**, from its new Members page. Invite links work once, for 7 days, and can also be copied and shared by hand.
+- Invited people without an account create one from the invite link, with a password or with single sign-on.
+- Shared workspaces show your role on the dashboard. Viewers get a read-only form page: no settings, no deletes.
+
+### Changed
+
+- The login page returns to the page you came from (for example an invite link) after you log in.
+
 ## [1.0.0] - 2026-11-18
 
 First public release, launched on Product Hunt.
@@ -31,5 +43,6 @@ First public release, launched on Product Hunt.
 - Real client IP for submissions behind Cloudflare and other reverse proxies.
 - Single Docker image with SQLite and automatic database migrations.
 
-[Unreleased]: https://github.com/megabudino/formlite/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/megabudino/formlite/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/megabudino/formlite/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/megabudino/formlite/releases/tag/v1.0.0

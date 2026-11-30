@@ -18,7 +18,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 			name: w.name,
 			slug: w.slug,
 			formCount: w.formCount,
-			createdAt: w.createdAt
+			createdAt: w.createdAt,
+			role: w.role
 		})),
 		activity: getWorkspaceActivity(userId)
 	};
