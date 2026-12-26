@@ -1,3 +1,5 @@
+<img src=".github/cover.png" alt="Formlite — The form backend you actually own." width="100%">
+
 # Formlite
 
 A self-hosted Formspree alternative - multi-tenant form backend with email notifications and webhooks.
