@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated better-auth from 1.4.15 to 1.7.32. Fixes GHSA-g38m-r43w-p2q7 (account takeover through OAuth linking to a pre-registered account whose email was never verified) and the other high-severity advisories affecting versions before 1.6.11. Single sign-on links only accounts whose email is verified on both sides.
 - Updated SvelteKit from 2.50.0 to 2.70.4 (request body size limit bypass, ReDoS in the `Accept` header parser), plus Svelte, Vite and adapter patch releases.
 - The Docker image now runs on Node.js 22 instead of Node.js 20, which is end of life.
+- Login rate limiting counts attempts per visitor again with better-auth 1.7: Formlite passes it the client IP SvelteKit resolves (`ADDRESS_HEADER` / `XFF_DEPTH`, else a single `X-Forwarded-For`, else the connection address). Without this, requests with no recognised IP shared one limit, so anyone could block login for everyone.
 
 ### Changed
 

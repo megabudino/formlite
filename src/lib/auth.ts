@@ -4,6 +4,7 @@ import { genericOAuth } from 'better-auth/plugins';
 import { env } from '$env/dynamic/private';
 import { getDb } from '$lib/db';
 import { getProviderPicture, getSsoConfig, isPasswordLoginEnabled } from '$lib/server/sso';
+import { CLIENT_IP_HEADER } from '$lib/server/client-ip';
 
 let _auth: ReturnType<typeof betterAuth> | null = null;
 
@@ -98,7 +99,13 @@ function getAuthConfig(): BetterAuthOptions {
 	return {
 		database: getDb(),
 		trustedOrigins: parseTrustedOrigins(),
-		advanced: { useSecureCookies: useSecureCookies() },
+		advanced: {
+			useSecureCookies: useSecureCookies(),
+			// Client IP set by hooks.server.ts from SvelteKit's resolved address (honours
+			// ADDRESS_HEADER / XFF_DEPTH). Without it, better-auth 1.7 rate limits every
+			// request it can't attribute to an IP in one shared bucket.
+			ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] }
+		},
 		emailAndPassword: {
 			enabled: isPasswordLoginEnabled(),
 			disableSignUp: true,
