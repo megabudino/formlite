@@ -175,13 +175,14 @@
 							<form
 								method="POST"
 								action="?/removeMember"
-								use:enhance
 								class="m-0"
-								onsubmit={(e) => {
+								use:enhance={({ cancel }) => {
+									// Ask inside enhance: it submits with fetch on its own submit
+									// listener, so preventDefault in onsubmit does not stop it.
 									const question = isSelf
 										? `Leave ${data.workspace.name}? You'll need a new invite to come back.`
 										: `Remove ${member.name} from ${data.workspace.name}?`;
-									if (!confirm(question)) e.preventDefault();
+									if (!confirm(question)) cancel();
 								}}
 							>
 								<input type="hidden" name="userId" value={member.userId} />
