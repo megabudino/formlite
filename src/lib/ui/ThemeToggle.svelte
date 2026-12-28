@@ -21,8 +21,7 @@
 
 <button
 	type="button"
-	class="fl-btn fl-btn--ghost fl-btn--sm fl-btn--icon"
-	style="width: 36px"
+	class="fl-btn fl-btn--ghost fl-btn--sm fl-btn--icon fl-theme-toggle"
 	onclick={toggle}
 	aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
 	title={theme === 'dark' ? 'Light theme' : 'Dark theme'}

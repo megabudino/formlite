@@ -1,10 +1,10 @@
-import { betterAuth, type BetterAuthOptions, type BetterAuthPlugin } from 'better-auth';
-import { createAuthMiddleware } from 'better-auth/api';
+import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { genericOAuth } from 'better-auth/plugins';
 import { env } from '$env/dynamic/private';
 import { getDb } from '$lib/db';
 import { getProviderPicture, getSsoConfig, isPasswordLoginEnabled } from '$lib/server/sso';
 import { CLIENT_IP_HEADER } from '$lib/server/client-ip';
+import { legacySsoCallbackPath, secureCookiesFor } from '$lib/server/auth-options';
 
 let _auth: ReturnType<typeof betterAuth> | null = null;
 
@@ -22,40 +22,6 @@ function parseTrustedOrigins(): string[] {
 		}
 	}
 	return [...seen];
-}
-
-// better-auth 1.7 serves the OAuth callback of generic providers at /callback/<id>.
-// Formlite has always told people to register /api/auth/oauth2/callback/<id> with their
-// identity provider, so keep sending that redirect URI: existing provider registrations
-// keep working after the upgrade. hooks.server.ts routes the old path to the new endpoint.
-export const LEGACY_SSO_CALLBACK_PREFIX = '/oauth2/callback/';
-
-function legacySsoCallbackPath(providerId: string): BetterAuthPlugin {
-	const callbackPath = `${LEGACY_SSO_CALLBACK_PREFIX}${providerId}`;
-	const apply = (providers: unknown[]) => {
-		for (const provider of providers) {
-			const p = provider as { id?: unknown; callbackPath?: string } | null;
-			if (p && typeof p === 'object' && p.id === providerId) p.callbackPath = callbackPath;
-		}
-	};
-	return {
-		id: 'formlite-legacy-sso-callback',
-		init: (ctx) => {
-			apply(ctx.socialProviders);
-		},
-		hooks: {
-			// The provider is rebuilt on a later request when discovery failed at startup.
-			before: [
-				{
-					matcher: (context) =>
-						context.path === '/sign-in/social' || !!context.path?.startsWith('/callback/'),
-					handler: createAuthMiddleware(async (ctx) => {
-						apply(ctx.context.socialProviders);
-					})
-				}
-			]
-		}
-	};
 }
 
 function getSsoPlugins(): NonNullable<BetterAuthOptions['plugins']> {
@@ -87,20 +53,12 @@ function getSsoPlugins(): NonNullable<BetterAuthOptions['plugins']> {
 	];
 }
 
-// Secure (__Secure-) cookies when the canonical URL is https. Without this, better-auth 1.7
-// would pick them whenever NODE_ENV=production, and browsers drop them on plain http
-// installs (e.g. a LAN address), which would make login fail silently.
-function useSecureCookies(): boolean | undefined {
-	const origin = env.ORIGIN?.trim();
-	return origin ? origin.startsWith('https://') : undefined;
-}
-
 function getAuthConfig(): BetterAuthOptions {
 	return {
 		database: getDb(),
 		trustedOrigins: parseTrustedOrigins(),
 		advanced: {
-			useSecureCookies: useSecureCookies(),
+			useSecureCookies: secureCookiesFor(env.ORIGIN),
 			// Client IP set by hooks.server.ts from SvelteKit's resolved address (honours
 			// ADDRESS_HEADER / XFF_DEPTH). Without it, better-auth 1.7 rate limits every
 			// request it can't attribute to an IP in one shared bucket.

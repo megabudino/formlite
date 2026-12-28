@@ -26,7 +26,7 @@
     "test:email": "node --import tsx --test tests/email-template.test.ts",
     "test:changelog": "node --import tsx --test tests/changelog.test.ts",
     "test:roles": "node --import tsx --test tests/roles.test.ts",
-    "test:auth": "node --import tsx --test tests/auth-client-ip.test.ts",
+    "test:auth": "node --import tsx --test tests/auth-client-ip.test.ts tests/auth-options.test.ts tests/safe-redirect.test.ts",
     "test": "npm run test:migrations && npm run test:spam && npm run test:email && npm run test:changelog && npm run test:roles && npm run test:auth"
   },
   "devDependencies": {

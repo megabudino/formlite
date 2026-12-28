@@ -18,12 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated SvelteKit from 2.50.0 to 2.70.4 (request body size limit bypass, ReDoS in the `Accept` header parser), plus Svelte, Vite and adapter patch releases.
 - The Docker image now runs on Node.js 22 instead of Node.js 20, which is end of life.
 - Login rate limiting counts attempts per visitor again with better-auth 1.7: Formlite passes it the client IP SvelteKit resolves (`ADDRESS_HEADER` / `XFF_DEPTH`, else a single `X-Forwarded-For`, else the connection address). Without this, requests with no recognised IP shared one limit, so anyone could block login for everyone.
+- Without `ADDRESS_HEADER`, `X-Forwarded-For` is trusted only on connections from a loopback or private network address (a reverse proxy on the same host or Docker network), so a client reaching the app directly can't choose the IP its login attempts are counted under. Setting `ADDRESS_HEADER` is recommended in production.
 
 ### Changed
 
 - Node.js 22 or newer is required to run Formlite outside Docker.
 - Login cookies are marked `Secure` (`__Secure-` prefix) when `ORIGIN` is an `https://` URL. Everyone has to log in again once after upgrading.
 - Single sign-on keeps the same redirect URI (`<ORIGIN>/api/auth/oauth2/callback/oidc`): no change is needed at your identity provider.
+- On phones and touch screens, form tabs, switches, the theme toggle and the workspace menu button are at least 44×44 px, so they're easier to tap.
+
+### Fixed
+
+- After logging in, a `?redirect=` target containing tabs, newlines or backslashes goes to the home page. Before, a target such as `/<tab>/example.com` left you on the login page with no message. The same applies to targets with dot segments, such as `/..//example.com`.
 
 ## [1.1.0] - 2026-11-30
 

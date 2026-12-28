@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { AuthShell, Icon } from '$lib/ui';
+	import { safeRedirectPath } from '$lib/safe-redirect';
 
 	let { data } = $props();
 
@@ -19,10 +20,7 @@
 	};
 
 	// Where to go after logging in: only paths on this site (never another origin, e.g. "//evil.com").
-	const redirectTo = $derived.by(() => {
-		const target = $page.url.searchParams.get('redirect') ?? '';
-		return target.startsWith('/') && !target.startsWith('//') && !target.startsWith('/\\') ? target : '/';
-	});
+	const redirectTo = $derived(safeRedirectPath($page.url.searchParams.get('redirect')));
 	// Set after accepting a workspace invite: "password" or "sso", the way the new account logs in.
 	const invited = $derived($page.url.searchParams.get('invited'));
 
