@@ -208,3 +208,12 @@
 .fl-table td, .fl-table th { white-space: nowrap; }
 .fl-topbar { flex-wrap: wrap; height: auto; min-height: 68px; padding-top: 12px; padding-bottom: 12px; }
 .fl-stat .fl-overline, .fl-stat .fl-delta { overflow-wrap: normal; }
+
+/* Touch targets: at least 44×44 px on small screens and touch devices (WCAG 2.5.5).
+   Desktop with a mouse keeps the compact sizes. */
+.fl-theme-toggle { width: 36px; }
+@media (max-width: 899.98px), (pointer: coarse) {
+	.fl-tab { height: 44px; }
+	.fl-btn--sm.fl-btn--icon, .fl-theme-toggle { width: 44px; height: 44px; }
+	.fl-switch { min-height: 44px; }
+}

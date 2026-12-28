@@ -4,7 +4,12 @@ import assert from 'node:assert/strict';
 import { betterAuth } from 'better-auth';
 import { schema } from '../src/lib/schema.ts';
 import { runMigrations } from '../src/lib/migrations/index.ts';
-import { CLIENT_IP_HEADER, resolveClientIp, withClientIp } from '../src/lib/server/client-ip.ts';
+import {
+	CLIENT_IP_HEADER,
+	isProxyNetworkAddress,
+	resolveClientIp,
+	withClientIp
+} from '../src/lib/server/client-ip.ts';
 
 const ORIGIN = 'http://formlite.test';
 
@@ -36,12 +41,36 @@ test('resolveClientIp: without ADDRESS_HEADER, single X-Forwarded-For, else sock
 		resolveClientIp(new Headers({ 'x-forwarded-for': 'evil' }), socket, false),
 		'10.0.0.2'
 	);
+	// IPv4-mapped proxy address (dual-stack socket) counts as a proxy network too.
+	assert.equal(
+		resolveClientIp(new Headers({ 'x-forwarded-for': '203.0.113.9' }), () => '::ffff:172.18.0.3', false),
+		'203.0.113.9'
+	);
 	// Direct `docker run`, no proxy: the socket address.
 	assert.equal(resolveClientIp(new Headers(), socket, false), '10.0.0.2');
 	assert.equal(
 		resolveClientIp(new Headers(), () => 'not-an-ip', false),
 		null
 	);
+});
+
+test('resolveClientIp: without ADDRESS_HEADER, X-Forwarded-For from a public address is ignored', () => {
+	// Node reachable directly from the internet: a client can't pick its own IP.
+	for (const socket of ['198.51.100.7', '2001:db8::7']) {
+		assert.equal(
+			resolveClientIp(new Headers({ 'x-forwarded-for': '203.0.113.9' }), () => socket, false),
+			socket
+		);
+	}
+});
+
+test('isProxyNetworkAddress: loopback, private, link-local and unique-local only', () => {
+	for (const ip of ['127.0.0.1', '10.0.0.2', '172.16.0.1', '172.31.255.254', '192.168.1.20', '169.254.1.1', '100.64.0.1', '::1', 'fd00::1', 'fe80::1', '::ffff:10.0.1.5']) {
+		assert.equal(isProxyNetworkAddress(ip), true, ip);
+	}
+	for (const ip of ['198.51.100.7', '172.32.0.1', '8.8.8.8', '2001:db8::7', '::ffff:8.8.8.8', 'not-an-ip', '']) {
+		assert.equal(isProxyNetworkAddress(ip), false, ip);
+	}
 });
 
 test('withClientIp: replaces a client-sent header and keeps method, body and target URL', async () => {

@@ -93,7 +93,9 @@ Invites are the only way to add people to a Formlite server after setup. Forms c
 
 Submissions and login attempts are rate limited per client IP. Behind a reverse proxy (Traefik, Nginx, Dokploy, …) the app only sees the proxy's address unless you set `ADDRESS_HEADER=X-Forwarded-For`; without it, all visitors share the same per-IP limit. Counters are kept in memory, so they are per instance and reset on restart.
 
-Behind Cloudflare, set `ADDRESS_HEADER=CF-Connecting-IP`, and only accept traffic from [Cloudflare's IPs](https://www.cloudflare.com/ips/) on the server (otherwise anyone can send that header). When `ADDRESS_HEADER` is set, the IP shown with each submission and in the Spam tab comes from the same header as the rate limit. Without `ADDRESS_HEADER`, login attempts are counted per single-entry `X-Forwarded-For` (what a plain reverse proxy sends), or per connection address when there is none.
+Behind Cloudflare, set `ADDRESS_HEADER=CF-Connecting-IP`, and only accept traffic from [Cloudflare's IPs](https://www.cloudflare.com/ips/) on the server (otherwise anyone can send that header). When `ADDRESS_HEADER` is set, the IP shown with each submission and in the Spam tab comes from the same header as the rate limit. Without `ADDRESS_HEADER`, login attempts are counted per connection address; a single-entry `X-Forwarded-For` (what a plain reverse proxy sends) is used instead only when the connection comes from a loopback or private network address, i.e. from a proxy on the same host or Docker network. A client reaching the app directly from the internet can't choose its IP with that header.
+
+**In production, set `ADDRESS_HEADER`** (`X-Forwarded-For` behind Traefik, Nginx or Dokploy, `CF-Connecting-IP` behind Cloudflare) and make sure the app is reachable only through the proxy.
 
 ### Multi-domain login
 

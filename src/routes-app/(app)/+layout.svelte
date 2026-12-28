@@ -54,7 +54,7 @@
 				{#if workspaceMenu.shells > 0}
 					<button
 						type="button"
-						class="fl-btn fl-btn--ghost fl-btn--icon fl-btn--sm -ml-2 !w-10 min-[900px]:hidden"
+						class="fl-btn fl-btn--ghost fl-btn--icon fl-btn--sm -ml-2 min-[900px]:hidden"
 						aria-label="Open workspace menu"
 						aria-haspopup="dialog"
 						aria-expanded={workspaceMenu.open}

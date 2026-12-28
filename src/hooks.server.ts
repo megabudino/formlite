@@ -1,4 +1,5 @@
-import { auth, LEGACY_SSO_CALLBACK_PREFIX } from '$lib/auth';
+import { auth } from '$lib/auth';
+import { toBetterAuthUrl } from '$lib/server/auth-options';
 import { hasUsers } from '$lib/server/users';
 import { countOrphanForms } from '$lib/server/workspaces';
 import { resolveClientIp, withClientIp } from '$lib/server/client-ip';
@@ -31,14 +32,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 			() => event.getClientAddress(),
 			!!process.env.ADDRESS_HEADER?.trim()
 		);
-		const url = new URL(event.request.url);
 		// SSO callbacks still arrive at the redirect URI Formlite has always registered
 		// (/api/auth/oauth2/callback/<id>): hand them to better-auth's /callback/<id> endpoint.
-		const legacyCallback = `/api/auth${LEGACY_SSO_CALLBACK_PREFIX}`;
-		if (url.pathname.startsWith(legacyCallback)) {
-			url.pathname = `/api/auth/callback/${url.pathname.slice(legacyCallback.length)}`;
-		}
-		return auth.handler(withClientIp(event.request, ip, url.toString()));
+		return auth.handler(withClientIp(event.request, ip, toBetterAuthUrl(event.request.url)));
 	}
 
 	const session = await auth.api.getSession({
