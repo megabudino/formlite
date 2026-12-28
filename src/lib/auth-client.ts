@@ -1,6 +1,4 @@
 import { createAuthClient } from 'better-auth/svelte';
-import { genericOAuthClient } from 'better-auth/client/plugins';
 
-export const authClient = createAuthClient({
-	plugins: [genericOAuthClient()]
-});
+// SSO providers from the genericOAuth plugin sign in through the core signIn.social.
+export const authClient = createAuthClient();

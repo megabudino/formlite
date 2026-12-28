@@ -12,6 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Updated better-auth from 1.4.15 to 1.7.32. Fixes GHSA-g38m-r43w-p2q7 (account takeover through OAuth linking to a pre-registered account whose email was never verified) and the other high-severity advisories affecting versions before 1.6.11. Single sign-on links only accounts whose email is verified on both sides.
+- Updated SvelteKit from 2.50.0 to 2.70.4 (request body size limit bypass, ReDoS in the `Accept` header parser), plus Svelte, Vite and adapter patch releases.
+- The Docker image now runs on Node.js 22 instead of Node.js 20, which is end of life.
+
+### Changed
+
+- Node.js 22 or newer is required to run Formlite outside Docker.
+- Login cookies are marked `Secure` (`__Secure-` prefix) when `ORIGIN` is an `https://` URL. Everyone has to log in again once after upgrading.
+- Single sign-on keeps the same redirect URI (`<ORIGIN>/api/auth/oauth2/callback/oidc`): no change is needed at your identity provider.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added

@@ -12,9 +12,9 @@
 			'There is no Formlite account for this email. Ask a workspace owner or admin to invite you.',
 		account_not_linked:
 			'Your identity provider did not confirm this email address, so it could not be linked to your account.',
-		email_is_missing: 'Your identity provider did not share an email address.',
+		email_not_found: 'Your identity provider did not share an email address.',
 		access_denied: 'Sign-in was cancelled.',
-		oauth_code_verification_failed:
+		invalid_code:
 			'The identity provider rejected Formlite. Check the client ID, secret and OIDC_TOKEN_AUTH_METHOD.'
 	};
 
@@ -44,8 +44,8 @@
 		ssoLoading = true;
 
 		try {
-			const result = await authClient.signIn.oauth2({
-				providerId: data.sso.providerId,
+			const result = await authClient.signIn.social({
+				provider: data.sso.providerId,
 				callbackURL: redirectTo,
 				errorCallbackURL: '/auth/login'
 			});

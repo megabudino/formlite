@@ -1,4 +1,4 @@
-import { auth } from '$lib/auth';
+import { auth, LEGACY_SSO_CALLBACK_PREFIX } from '$lib/auth';
 import { hasUsers } from '$lib/server/users';
 import { countOrphanForms } from '$lib/server/workspaces';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
@@ -20,6 +20,15 @@ function isPublicPath(path: string): boolean {
 export const handle: Handle = async ({ event, resolve }) => {
 	if (DEPLOY_TARGET === 'marketing') {
 		return resolve(event);
+	}
+
+	// SSO callbacks still arrive at the redirect URI Formlite has always registered
+	// (/api/auth/oauth2/callback/<id>): hand them to better-auth's /callback/<id> endpoint.
+	const legacyCallback = `/api/auth${LEGACY_SSO_CALLBACK_PREFIX}`;
+	if (event.url.pathname.startsWith(legacyCallback)) {
+		const url = new URL(event.request.url);
+		url.pathname = `/api/auth/callback/${url.pathname.slice(legacyCallback.length)}`;
+		return auth.handler(new Request(url, event.request));
 	}
 
 	const session = await auth.api.getSession({

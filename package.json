@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "npm@10.9.4",
   "engines": {
-    "node": ">=20",
+    "node": ">=22",
     "npm": ">=10"
   },
   "scripts": {
@@ -32,7 +32,7 @@
     "@sveltejs/adapter-auto": "^7.0.0",
     "@sveltejs/adapter-node": "^5.5.1",
     "@sveltejs/adapter-static": "^3.0.10",
-    "@sveltejs/kit": "^2.49.1",
+    "@sveltejs/kit": "^2.70.4",
     "@sveltejs/vite-plugin-svelte": "^6.2.1",
     "@tailwindcss/vite": "^4.3.0",
     "@types/better-sqlite3": "^7.6.13",
@@ -45,7 +45,7 @@
     "vite": "^7.2.6"
   },
   "dependencies": {
-    "better-auth": "^1.4.15",
+    "better-auth": "^1.7.32",
     "better-sqlite3": "^12.6.2"
   }
 }
