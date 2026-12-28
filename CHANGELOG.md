@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- After logging in, a `?redirect=` target containing tabs, newlines or backslashes goes to the home page. Before, a target such as `/<tab>/example.com` left you on the login page with no message.
+- After logging in, a `?redirect=` target containing tabs, newlines or backslashes goes to the home page. Before, a target such as `/<tab>/example.com` left you on the login page with no message. The same applies to targets with dot segments, such as `/..//example.com`.
 
 ## [1.1.0] - 2026-11-30
 
