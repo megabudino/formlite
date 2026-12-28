@@ -1,5 +1,5 @@
 # --- Shared base: install deps and copy source ---
-FROM node:20-slim AS base
+FROM node:22-slim AS base
 
 # python3/make/g++ are needed by better-sqlite3 native build (required by package.json)
 RUN apt-get update && apt-get install -y python3 make g++ && rm -rf /var/lib/apt/lists/*
@@ -39,7 +39,7 @@ CMD ["nginx", "-g", "daemon off;"]
 
 # --- App runtime: node + SQLite. Kept as the LAST stage so `docker build .`
 #     without --target keeps producing the app image (backward compatible). ---
-FROM node:20-slim AS app
+FROM node:22-slim AS app
 
 WORKDIR /app
 
